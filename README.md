@@ -1,41 +1,139 @@
-# Orbit with Supabase
+![Moon over the blue mountain ridges in Orbit’s dashboard](public/horizon.webp)
 
-Use the entire extracted folder as your Vercel project. The app uses Supabase Auth, Postgres, Realtime and a private Storage bucket. It does not require your previous Vercel database, SQLite server, or a service-role key.
+# Orbit
 
-## 1. Keep a copy of existing work
+**A personal workspace for turning research into projects and making time to finish them.**
 
-Before replacing your deployment, open your current Orbit on the browser and domain where you saved your work. Go to **Settings → Data & backups → Export backup**. Save the JSON file privately. Repeat for other devices if they have different local data. Restores replace a workspace and do not merge multiple backups. Old usernames and passwords are not imported. Keep the old deployment or database until you verify the migration.
+Orbit brings tasks, calendars, notes, experiments and business records into one place. You can trace a decision back to the research behind it, see what needs doing today and pick up the same work on another device.
 
-## 2. Your Supabase project
+Built with React, TypeScript, Vite and Supabase. Each account has its own workspace. The optional first-run tour uses examples that disappear when you finish or skip it.
 
-This copy includes the public URL and publishable key for project tzioonedlaqpdricugra in supabase-public.js. No manual environment values are required. Never put privileged keys in that file. The workspace table exists and anonymous reads were denied. Verify that the private orbit-private bucket exists and Realtime is enabled for orbit_workspaces. If either step is missing, run the included supabase.sql in SQL Editor. Do not grant anonymous access.
+[What you can do](#what-you-can-do) · [Quick start](#quick-start) · [Deploy to Vercel](#deploy-to-vercel) · [How sync works](#how-sync-works) · [Backups](#backups-and-migration)
 
-Email registration is currently enabled. For personal use, sign up and confirm your account, then disable new registrations in Supabase Authentication settings. Recovery and verification links require the redirect URL setup below.
+## What you can do
 
-## 3. Configure Vercel
+| Area | Features |
+| --- | --- |
+| Daily planning | Today view, quick capture, priority matrix, time blocks, focus sessions and recurring tasks |
+| Projects | Linked tasks, milestones, roadmap timelines, dependencies, boards and saved views |
+| Research and Lab | Sources, evidence, hypotheses, success criteria, results and side-by-side comparisons |
+| Knowledge | Markdown notes, revision history, linked records, resources and reusable templates |
+| Business | Sales pipeline, follow-ups, activity logs, transactions and financial scenarios |
+| Personal | Habits, journal entries, learning plans, time tracking and guided review fields |
 
-1. Remove old VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY overrides if they point to another project. If you intentionally override them, provide a matching HTTPS project URL and sb_publishable_ key. VITE_ takes priority.
+### A first project in five minutes
 
-2. Replace the previous Orbit application source in your connected Git repository with this package. Do not merge the old api/[route].js, server.mjs or legacy deployment rules into this version. Leave unrelated files intact. Keep the existing production domain if possible. For a new project use **Add New → Project** and import your repository.
-3. Set the Vercel root to the folder with package.json, index.html, src, api and vercel.json. Choose Vite, Node.js 24, install command npm ci, build command npm run build and output directory dist. Defaults normally work. Do not upload just dist. Do not set a custom start command or API rewrite.
-4. Push to the production branch or choose **Deployments → Redeploy** after setting the variables. Vite reads the values during the build. Every change to the VITE_ settings requires another deployment. The old DATABASE_URL, POSTGRES_URL and VITE_ORBIT_STORAGE are unused by this version.
-5. In Supabase under **Authentication → URL Configuration**, set Site URL to your exact production URL, such as https://your-orbit.vercel.app. Add the production URL with trailing slash and the same URL ending in /?reset=1 to Redirect URLs for verification and recovery links. Avoid broad wildcard redirects. Use an address you control for testing email. Custom SMTP may be needed for delivery to users outside your organization.
+Suppose you want to learn whether a shorter quote form makes enquiries easier to complete.
 
-## 4. Sign in and migrate once
+1. In **Research**, save the question and the evidence you already have.
+2. Open the saved record and use **Convert to → Lab**. Orbit keeps a link to the original research.
+3. In the experiment, define how you will compare the two forms and what result would change your decision.
+4. Create a linked task and give it a date, start time and duration. It appears on **Calendar**.
+5. Record the result in **Lab**. If the change is worthwhile, turn it into a project and plan the rollout.
 
-On the production site sign in with the Supabase email and password you created. If using self-registration instead, select Create account, choose a password of at least ten characters and follow the confirmation email. A new account starts with a skippable tour. Examples appear only in the tour. Completing or skipping it opens an empty workspace. Existing accounts retain their data.
+### Keyboard shortcuts
 
-Open **Settings → Data & backups → Restore backup** and select your old JSON. Alternatively, on the exact same domain and browser profile, use **Import previous browser workspace** to read the old IndexedDB data. Choose one method only. Confirm replacement and wait for **Cloud synced** before closing the tab. Never import a backup on every device. Sign in using the same email on your other devices.
+| Shortcut | Action |
+| --- | --- |
+| `⌘ K` or `Ctrl K` | Search records and commands |
+| `N` | Quick add |
+| `F` | Open a focus session |
+| `Esc` | Close the current panel |
+| `⌘ Z` or `Ctrl Z` | Undo the last workspace change outside an editor |
 
-## 5. Check the live integration
+## Quick start
 
-Create a task with a distinctive name. Verify the row exists under **Table Editor → orbit_workspaces**. Sign in on your phone using exactly the same account. With both devices on Tasks and no editor open, complete the task on your phone. The desktop should refresh automatically. Reopen the page if needed. Attach a small file under Links, save, then download on the second device. Verify Storage → orbit-private shows the file beneath your user ID. Sign out on the phone and verify the login screen appears.
+Use Node.js 24, npm and a dedicated [Supabase project](https://supabase.com/dashboard). Run the commands from the repository root.
 
-## Behavior and troubleshooting
+### 1. Set up Supabase
 
-- The workspace includes your saved records, linked items, preferences, timer state, history and trash. Unsaved drafts and active navigation stay on the device. Browser storage keeps the login session and temporary editor drafts. It is not the authoritative copy of saved records.
-- Use HTTPS and an internet connection. Realtime signals a refresh. Focus changes and a 20-second poll also check the cloud when the app is visible. Open dialogs defer refresh until closed. Each save checks the workspace revision. If another device saved first, export the unsaved draft before reloading and reapply changes manually. No automatic merging or offline queue. Retry save is for temporary connection failures.
-- Attachments are limited to 750 KB each. They are downloaded with the workspace. Removing a record does not purge earlier files from the private bucket. Avoid deleting referenced objects. Take periodic JSON backups and protect them like the original data.
-- Missing configuration means the build did not receive both variables. Verify the target environment, then redeploy. Missing table or access errors usually mean the SQL ran in a different project, a policy is missing, or the URL/key pair belongs to another project. Keep row-level security enabled.
-- No external AI key is needed for syncing. Optional AI uses the included api/ask.js. Set VITE_ORBIT_AI=true, ORBIT_AI_USER_ID to your Auth user UUID, AI_URL to an OpenAI-compatible chat completions endpoint, AI_MODEL and AI_KEY on Vercel, then redeploy. Only the allowlisted account may use that route. Never prefix AI_KEY with VITE_.
-- Local development uses Node 24. Run npm ci then npm run dev. Add your local URL to Supabase redirects if testing recovery. Run npm run lint and npm run build before publishing.
+1. In **SQL Editor**, run [supabase.sql](supabase.sql). It creates the workspace table, owner-only row policies, a private attachment bucket and the Realtime publication entry.
+2. Enable email and password authentication. For a personal deployment, create your user first and disable public registration afterward.
+3. Copy the project URL and publishable key from the Supabase dashboard.
+
+### 2. Configure your environment
+
+Create `.env.local` at the repository root and replace both placeholders.
+
+```dotenv
+VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_YOUR_KEY
+```
+
+> **Deploying a fork?** This distribution includes fallback project settings in `supabase-public.js`. Set both variables for your own project before signing in. Remove the fallback values before distributing a general-purpose fork.
+
+Vite includes public configuration in the browser bundle. Keep database passwords, Supabase secret keys, service-role credentials and AI keys out of client code and all `VITE_` variables.
+
+### 3. Run Orbit
+
+```bash
+npm ci
+npm run dev
+```
+
+Open the URL printed by Vite. Add that origin to the allowed Supabase Auth redirect URLs if testing verification or password recovery locally.
+
+| Command | Purpose |
+| --- | --- |
+| `npm run lint` | Check the frontend with ESLint |
+| `npm run build` | Type-check and build the application into `dist/` |
+| `npm start` | Preview the built frontend locally |
+
+The Vite preview server serves the frontend. The optional AI endpoint runs as a Vercel Function.
+
+## Deploy to Vercel
+
+1. Import the repository into [Vercel](https://vercel.com/new). Select the directory containing `package.json`, `src/` and `vercel.json` as the root.
+2. Choose **Vite**, Node.js 24, build command `npm run build` and output directory `dist`.
+3. Add the two Supabase variables under **Settings → Environment Variables** for Production. Use a separate Supabase project for preview deployments when possible.
+4. Deploy. In Supabase **Authentication → URL Configuration**, set **Site URL** to the production origin. Allow the exact production URLs for `/` and `/?reset=1`.
+5. Sign in on two devices with the same account. Create a task on one, complete it on the other and confirm the change appears on both. Repeat with an attachment.
+
+Redeploy after changing build-time variables. For an existing Orbit deployment, [export your workspace](#backups-and-migration) before changing backends.
+
+### Optional AI assistant
+
+Core features work without an AI provider. To enable the assistant, configure the following Vercel variables and redeploy.
+
+| Variable | Purpose |
+| --- | --- |
+| `VITE_ORBIT_AI` | Set to `true` to enable the interface |
+| `ORBIT_AI_USER_ID` | Supabase Auth UUID allowed to use the server endpoint |
+| `AI_URL` | Full OpenAI-compatible chat completions endpoint |
+| `AI_MODEL` | Model identifier accepted by the provider |
+| `AI_KEY` | Server-only provider credential |
+
+The assistant asks for confirmation before sending the prompt and selected record context to the provider. Review the content before approving.
+
+## How sync works
+
+Supabase Auth identifies the user. PostgreSQL stores each account’s records and preferences in a single versioned workspace. Row-level security restricts access to the owner. Private Storage holds attachments.
+
+Orbit listens for Realtime changes and checks again when a visible tab regains focus, reconnects or reaches its 20-second refresh interval. Open dialogs defer refresh to protect work in progress.
+
+| Current behavior | What to expect |
+| --- | --- |
+| Concurrent edits | The first save wins. A stale save is blocked, even when the devices edited different records. Export the draft before reloading and reconcile the changes manually. |
+| Connectivity | Saving requires a connection. Wait for **Cloud synced** before switching devices. An unsaved draft can be local to one browser tab. |
+| Attachments | One file per record, up to 750 KB. Files load with the workspace. Removing a record can leave a file in private Storage. |
+| Calendar | Basic ICS import and export. Recurring entries generate their next occurrence on completion. There is no live Google Calendar connection. |
+
+## Backups and migration
+
+Use **Settings → Data & backups → Export backup**. Store the JSON privately because it can contain notes, financial records and attachments.
+
+To migrate from a previous Orbit version, sign in and choose **Restore backup**. If you used browser storage on the same domain and browser profile, **Import previous browser workspace** is another option.
+
+**Restoring replaces the current workspace.** Export the destination first. Import once, wait for sync and verify on a second device. Keep the original backup until you have checked your records and files.
+
+## Code guide
+
+| File | Responsibility |
+| --- | --- |
+| [src/main.tsx](src/main.tsx) | Navigation, onboarding, workspace views and editing |
+| [src/model.ts](src/model.ts) | Record definitions, relationships and calculations |
+| [src/cloud.tsx](src/cloud.tsx) | Authentication, versioned saves, subscriptions and attachments |
+| [src/browser.ts](src/browser.ts) | Migration from the earlier IndexedDB workspace |
+| [src/style.css](src/style.css) | Themes, layouts and responsive styles |
+| [supabase.sql](supabase.sql) | Database schema, storage policies and Realtime setup |
+| [api/ask.js](api/ask.js) | Optional authenticated AI endpoint |

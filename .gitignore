@@ -1,0 +1,10 @@
+data/
+dist/
+node_modules/
+.env
+*.sqlite*
+browser-dist/
+.env*
+
+.vercel
+.env*
